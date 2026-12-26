@@ -92,6 +92,10 @@ The included `Dockerfile` builds the client and server into one container. Confi
 
 Keep one always-on instance for the always-live simulator, or move simulation scheduling to a dedicated worker before scaling multiple app instances. Use the same secure secrets manager for all environments, restrict database access where possible, and verify the deployed health endpoint, WebSocket replay, auth, chat, and simulator before sharing the live link.
 
+### Cloudflare Pages (frontend only)
+
+For a Git-connected Pages project, set the repository root as the root directory, use `npm run build:pages` as the build command, and set `client/dist` as the build output directory. Do not set `wrangler deploy` as a Pages deploy command. For a manual CLI publish, run `npx wrangler pages deploy client/dist` and select the existing Pages project. The Express API and WebSocket server still need a separate Node-compatible host.
+
 ## Project status
 
 The local client/server production build, unit suite, and API/WebSocket contract/load suite passed during development. Re-run them after changing configuration and verify all behavior on the deployed environment.
