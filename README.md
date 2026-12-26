@@ -92,9 +92,9 @@ The included `Dockerfile` builds the client and server into one container. Confi
 
 Keep one always-on instance for the always-live simulator, or move simulation scheduling to a dedicated worker before scaling multiple app instances. Use the same secure secrets manager for all environments, restrict database access where possible, and verify the deployed health endpoint, WebSocket replay, auth, chat, and simulator before sharing the live link.
 
-### Cloudflare Pages (frontend only)
+### Render
 
-For a Git-connected Pages project, set the repository root as the root directory, use `npm run build:pages` as the build command, and set `client/dist` as the build output directory. Do not set `wrangler deploy` as a Pages deploy command. For a manual CLI publish, run `npx wrangler pages deploy client/dist` and select the existing Pages project. The Express API and WebSocket server still need a separate Node-compatible host.
+Deploy the repository as a Docker web service using the included `Dockerfile`. Configure `MONGODB_URI`, `JWT_SECRET`, and (optionally) `GEMINI_API_KEY` in Render environment settings. Render supplies `PORT`; the server reads it and serves the built client, API, and WebSocket from the same origin. Keep the service running continuously so the demo simulator continues to advance. After deployment, verify `/api/health`, `/api/matches`, the WebSocket feed, and authentication.
 
 ## Project status
 
