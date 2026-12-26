@@ -15,6 +15,37 @@
 - Country/team cheer banner for sixes and wickets, offline scorecard cache, voice question input, and wicket notifications.
 - Persistent day/night theme preference.
 
+## Feature status
+
+| Requirement | Status | Notes |
+| --- | --- | --- |
+| Auth and roles | Implemented | JWT auth, bcrypt hashes, public signup creates fans, admin route is role-protected. Production demo accounts are disabled. |
+| Live feed and scorecard | Implemented | Stored sequenced deliveries, legal-ball overs, run rate, team scorecards. |
+| WebSocket and replay | Implemented | `/ws` fans out balls and replays deliveries after the client’s last sequence. |
+| Predictions and leaderboard | Implemented | One pick per user/over, over locking, 10/3/0 scoring. |
+| Fan chat | Implemented | AI/deterministic moderation and five accepted posts per ten seconds per process. |
+| AI commentary and Q&A | Implemented with limits | Gemini is optional; deterministic fallback is used without a key. LLM answers are prompted to use the scorecard snapshot, but model output is not independently fact-checked. |
+| Redis WebSocket fan-out | Optional | Enabled with `REDIS_URL`; chat rate limiting is currently process-local. |
+| PWA, voice ask, wicket alerts | Implemented | Browser support and permission are required for voice and notifications. |
+
+## Local walkthrough accounts
+
+These accounts are seeded only when `NODE_ENV` is not `production`:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@krikbuzz.live` | `Admin@123` |
+| Fan | `fan@krikbuzz.live` | `Fan@123` |
+
+Do not use these credentials in a public deployment. Production startup skips demo account seeding; provision an administrator securely before testing admin-only actions.
+
+## AI usage log
+
+- Gemini can generate one ball-data-only commentary line, moderate chat messages, answer match questions from a stored scorecard snapshot, and create innings highlights.
+- Calls have a timeout and deterministic fallback behavior so commentary does not block ball broadcasts.
+- The scorecard and fallback answers are computed by server code from persisted deliveries. Gemini responses are instructed to stay within that supplied data, but are not independently validated after generation.
+- AI assistance was used for implementation and documentation; the code and behavior should be reviewed and understood by the submitter for the walkthrough.
+
 ## Stack
 
 - **Client:** React 18, TypeScript, Vite, Tailwind CSS
@@ -74,8 +105,12 @@ Start the server before running the contract suite. The suite creates test users
 - `POST /api/auth/signup`, `POST /api/auth/login`
 - `GET /api/matches`, `GET /api/matches/:id/balls?since=<seq>`
 - `WS /ws?matchId=<id>&since=<seq>`
-- Prediction, leaderboard, chat, and Ask the Match routes under `/api/matches/:id`
+- `POST /api/matches/:id/predictions` with `{ innings, over, bucket }`
+- `GET /api/matches/:id/leaderboard`
+- `POST /api/matches/:id/chat` with `{ text }`
+- `POST /api/matches/:id/ask` with `{ question }` → `{ answer }`
 - `POST /api/matches/:id/simulate` (admin only)
+- `GET /api/matches/:id/scorecard?innings=1|2` (additional team scorecard route)
 
 See `ARCHITECTURE.md` and the route source for request details.
 
@@ -98,4 +133,4 @@ Deploy the repository as a Docker web service using the included `Dockerfile`. C
 
 ## Project status
 
-The local client/server production build, unit suite, and API/WebSocket contract/load suite passed during development. Re-run them after changing configuration and verify all behavior on the deployed environment.
+The local client/server production build, unit suite, and API/WebSocket contract/load suite passed during development. The Render deployment was checked for production assets, manifest, health, match data, sequence progression, and a live WebSocket ball. Re-run tests after configuration changes and verify auth, predictions, chat, AI, and admin provisioning on the deployed environment.
