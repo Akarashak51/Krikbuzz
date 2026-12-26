@@ -178,7 +178,7 @@ export async function generateInningsSummary(teamName: string, scorecard: Inning
   const llm = await callGemini(system, JSON.stringify({ teamName, ...scorecard }), 160);
   if (!llm) return fallback;
   const lines = llm
-    .split('\\n')
+    .split('\n')
     .map((l) => l.replace(/^[-*•\d.)\s]+/, '').trim())
     .filter(Boolean)
     .slice(0, 3);

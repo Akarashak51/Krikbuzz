@@ -13,7 +13,12 @@ export interface AuthRequest extends Request {
 }
 
 export function getJwtSecret(): string {
-  return process.env.JWT_SECRET || 'krikbuzz-dev-secret-change-me';
+  const secret = process.env.JWT_SECRET?.trim();
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be configured in production');
+  }
+  return 'krikbuzz-dev-secret-change-me';
 }
 
 export function signToken(user: AuthUser): string {

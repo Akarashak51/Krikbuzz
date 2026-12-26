@@ -911,7 +911,7 @@ export default function App() {
               </button>
             </form>
 
-            <div className="flex gap-2">
+            {import.meta.env.DEV && <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -932,7 +932,7 @@ export default function App() {
               >
                 Fill Demo Admin
               </button>
-            </div>
+            </div>}
 
             <button
               onClick={() => setAuthMode(authMode === 'login' ? 'signup' : 'login')}

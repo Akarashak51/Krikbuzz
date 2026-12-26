@@ -130,6 +130,18 @@ export async function simulateNextBall(matchId: string) {
   const inningsEnded = currentStats.wickets >= 10 || currentStats.legalBalls >= maxLegalBalls;
 
   if (inningsEnded) {
+    // Settle predictions for a final partial over when the innings ends by
+    // wickets or the innings limit before six legal balls are completed.
+    const partialOver = currentStats.currentOver;
+    if (currentStats.legalBalls % 6 !== 0) {
+      await scoreOverPredictions(
+        matchId,
+        match.gameCycle,
+        match.currentInnings,
+        partialOver,
+        currentStats.overRuns[partialOver] || 0
+      );
+    }
     // G2: Non-blocking AI innings summary with 3 highlights
     const battingTeam = match.currentInnings === 1 ? match.teamA : match.teamB;
     generateInningsSummary(battingTeam, currentStats)

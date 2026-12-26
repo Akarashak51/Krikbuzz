@@ -18,7 +18,7 @@ const configuredMongoUri = process.env.MONGODB_URI?.trim();
 const MONGODB_URI = configuredMongoUri && !configuredMongoUri.includes('xxxxx') && !configuredMongoUri.includes('<user>')
   ? configuredMongoUri
   : 'mongodb://127.0.0.1:27017/krikbuzz';
-const SIMULATOR_INTERVAL_MS = Number(process.env.SIMULATOR_INTERVAL_MS || 3000);
+const SIMULATOR_INTERVAL_MS = Math.min(3000, Math.max(250, Number(process.env.SIMULATOR_INTERVAL_MS || 3000)));
 
 async function seedDefaultUsers() {
   const defaults = [
@@ -35,10 +35,16 @@ async function seedDefaultUsers() {
 }
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET?.trim()) {
+    throw new Error('JWT_SECRET is required in production');
+  }
+  if (process.env.NODE_ENV === 'production' && (!configuredMongoUri || configuredMongoUri.includes('xxxxx') || configuredMongoUri.includes('<user>'))) {
+    throw new Error('Set a valid MONGODB_URI in production');
+  }
   await mongoose.connect(MONGODB_URI);
   console.log('Connected to MongoDB');
 
-  await seedDefaultUsers();
+  if (process.env.NODE_ENV !== 'production') await seedDefaultUsers();
   await ensureDemoMatch();
 
   const app = express();
