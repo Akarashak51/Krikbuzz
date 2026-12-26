@@ -4,8 +4,6 @@
 
 ![Krikbuzz Live preview](docs/krikbuzz-live-screenshot.png)
 
-> Replace `docs/krikbuzz-live-screenshot.png` with a screenshot captured from your running app before publishing this README. Capture the match centre in a desktop browser; a second mobile screenshot is useful too.
-
 ## What it does
 
 - Live demo match scorecard with runs, wickets, legal-ball overs, run rate, batter and bowler stats, and ball-by-ball commentary.
@@ -85,12 +83,12 @@ See `ARCHITECTURE.md` and the route source for request details.
 
 The included `Dockerfile` builds the client and server into one container. Configure these environment variables in your hosting platform:
 
-- `MONGODB_URI` — production database URI
-- `JWT_SECRET` — high-entropy secret unique to this deployment
-- `PORT` — supplied by many hosts; defaults to `4000`
-- `CLIENT_ORIGIN` — allowed client origin when cross-origin hosting is used
-- `GEMINI_API_KEY` — optional
-- `REDIS_URL` — optional, for multi-instance fan-out
+- `MONGODB_URI` â€” production database URI
+- `JWT_SECRET` â€” high-entropy secret unique to this deployment
+- `PORT` â€” supplied by many hosts; defaults to `4000`
+- `CLIENT_ORIGIN` â€” allowed client origin when cross-origin hosting is used
+- `GEMINI_API_KEY` â€” optional
+- `REDIS_URL` â€” optional, for multi-instance fan-out
 
 Keep one always-on instance for the always-live simulator, or move simulation scheduling to a dedicated worker before scaling multiple app instances. Use the same secure secrets manager for all environments, restrict database access where possible, and verify the deployed health endpoint, WebSocket replay, auth, chat, and simulator before sharing the live link.
 
